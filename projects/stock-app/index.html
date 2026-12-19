@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tallyroom | Concept project</title>
+<meta name="description" content="Concept stock control app for small shops: search, sorting, stock updates and reorder export.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root { --bg: #eef1f5; --panel: #fff; --ink: #18212f; --soft: #566275; --line: #dbe1e9; --blue: #2a5bd7; --sel: #e8eefc; --bad: #b42318; --warn: #8a5200; --ok: #1c6b3f; }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--bg); color: var(--ink); font: 400 15px/1.45 "IBM Plex Sans", sans-serif; }
+  button, input, select { font: inherit; color: inherit; } button { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  .wrap { max-width: 1320px; margin: 0 auto; padding: 0 24px; }
+  header { background: var(--ink); color: #fff; }
+  header .wrap { display: flex; align-items: center; justify-content: space-between; height: 56px; }
+  header b { font-size: 18px; font-weight: 600; } header span { color: #b8c2d2; }
+  .head { display: flex; justify-content: space-between; align-items: end; gap: 24px; padding: 28px 0 20px; flex-wrap: wrap; }
+  h1 { font-size: 28px; font-weight: 600; line-height: 1.2; letter-spacing: -.01em; }
+  .head p { color: var(--soft); margin-top: 4px; }
+  .btn { padding: 9px 16px; border: 1px solid var(--blue); border-radius: 6px; background: var(--blue); color: #fff; font-weight: 500; }
+  .btn:hover { background: #1f49b4; } .btn:disabled { opacity: .45; cursor: default; }
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 20px; align-items: start; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
+  .tools { display: flex; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  .tools input, .tools select { padding: 8px 12px; border: 1px solid #a9b4c4; border-radius: 6px; background: #fff; }
+  .tools input { flex: 1; min-width: 180px; }
+  table { width: 100%; border-collapse: collapse; }
+  .tbl th { padding: 0; text-align: left; border-bottom: 1px solid var(--line); font-weight: 500; }
+  .tbl th button { width: 100%; padding: 10px 16px; border: 0; background: none; text-align: inherit; color: var(--soft); font-weight: 500; white-space: nowrap; }
+  .tbl th button:hover { color: var(--ink); }
+  .tbl td { padding: 11px 16px; border-bottom: 1px solid var(--line); }
+  .tbl tr:last-child td { border-bottom: 0; }
+  .tbl tbody tr { cursor: pointer; } .tbl tbody tr:hover { background: #f6f8fb; } .tbl tbody tr.on { background: var(--sel); }
+  .num { text-align: right !important; font-variant-numeric: tabular-nums; }
+  .pick { border: 0; background: none; padding: 0; font-weight: 500; text-align: left; }
+  .sku { display: block; color: var(--soft); font-size: 13.5px; }
+  .st { white-space: nowrap; font-weight: 500; } .st.Out { color: var(--bad); } .st.Low { color: var(--warn); } .st.OK { color: var(--ok); }
+  .none { padding: 40px 16px; color: var(--soft); }
+
+  .detail { padding: 20px; position: sticky; top: 16px; }
+  .detail h2 { font-size: 20px; font-weight: 600; line-height: 1.25; }
+  .stock { display: flex; align-items: end; justify-content: space-between; margin: 20px 0; }
+  .stock strong { display: block; font-size: 44px; font-weight: 600; line-height: 1; margin-top: 4px; }
+  .step { display: flex; gap: 6px; } .step button { min-width: 46px; height: 40px; border: 1px solid #a9b4c4; border-radius: 6px; background: #fff; font-weight: 500; }
+  .step button:hover { background: var(--bg); } .soft { color: var(--soft); }
+  .detail h3 { font-size: 15px; font-weight: 600; }
+  .chart { position: relative; margin: 14px 0 4px; }
+  .bars { display: flex; align-items: end; gap: 2px; height: 130px; border-bottom: 1px solid #a9b4c4; }
+  .bar { flex: 1; height: 100%; display: flex; align-items: end; border: 0; padding: 0; background: none; }
+  .bar i { display: block; width: 100%; max-width: 20px; margin: 0 auto; border-radius: 4px 4px 0 0; background: var(--blue); }
+  .bars:hover .bar:not(:hover) i { opacity: .45; }
+  .axis { display: flex; justify-content: space-between; color: var(--soft); font-size: 13.5px; margin-top: 6px; }
+  .tip { position: absolute; top: -8px; transform: translate(-50%, -100%); padding: 5px 9px; border-radius: 5px; background: var(--ink); color: #fff; font-size: 13.5px; white-space: nowrap; pointer-events: none; }
+  details { margin-top: 10px; } summary { cursor: pointer; color: var(--blue); } details td, details th { padding: 4px 0; text-align: left; font-weight: 400; }
+  .advice { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+  .advice .btn { margin-top: 12px; }
+  footer { padding: 28px 0; color: var(--soft); } footer a { color: var(--blue); }
+  [hidden] { display: none !important; }
+  @media (max-width: 980px) { .layout { grid-template-columns: minmax(0, 1fr); } .detail { position: static; scroll-margin-top: 12px; } }
+  @media (max-width: 640px) { .wrap { padding: 0 14px; } .opt { display: none; } .tbl td, .tbl th button { padding-left: 12px; padding-right: 12px; } header span { display: none; } }
+</style>
+</head>
+<body>
+<header><div class="wrap"><b>Tallyroom</b><span>Sample data, Bramble Homeware</span></div></header>
+<main class="wrap">
+  <div class="head"><div><h1 id="title" aria-live="polite"></h1><p id="sub"></p></div><button class="btn" id="csv">Download reorder list</button></div>
+  <div class="layout">
+    <div class="panel">
+      <div class="tools">
+        <input id="q" type="search" placeholder="Search name or code" aria-label="Search name or code">
+        <select id="status" aria-label="Filter by status"><option value="">All stock levels</option><option value="Out">Out of stock</option><option value="Low">Running low</option><option value="OK">In stock</option></select>
+        <select id="cat" aria-label="Filter by category"><option value="">All categories</option></select>
+      </div>
+      <table class="tbl"><thead><tr id="cols"></tr></thead><tbody id="rows"></tbody></table>
+      <p class="none" id="none" hidden>No products match. Try a shorter search or clear the filters.</p>
+    </div>
+    <aside class="panel detail" id="detail" aria-label="Selected product"></aside>
+  </div>
+  <footer>This is a concept project. Products and sales are sample data, and changes reset when you reload. <a href="../../index.html#work">Back to portfolio</a></footer>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const DAYS = 14;
+// name, code, category, in stock, sold per day for the last 14 days, days to restock
+const items = [
+  ['Linen apron', 'KT-104', 'Kitchen', 6, [2,1,3,2,4,5,1,2,2,3,1,4,6,2], 7],
+  ['Oak chopping board', 'KT-118', 'Kitchen', 41, [1,0,2,1,3,4,1,0,1,2,1,3,3,1], 14],
+  ['Stoneware mug, blue', 'TB-201', 'Tableware', 0, [5,4,6,3,8,9,4,5,6,4,7,8,2,0], 10],
+  ['Stoneware mug, sand', 'TB-202', 'Tableware', 58, [3,2,4,3,5,7,2,3,3,4,4,6,7,5], 10],
+  ['Dinner plate, set of 4', 'TB-215', 'Tableware', 12, [1,1,0,2,2,3,1,1,0,1,2,2,3,1], 10],
+  ['Glass carafe', 'TB-230', 'Tableware', 33, [0,1,1,0,2,2,1,0,1,1,0,2,3,1], 12],
+  ['Wool throw, moss', 'TX-301', 'Textiles', 4, [1,0,1,1,2,3,0,1,1,2,1,2,3,2], 21],
+  ['Cotton napkins, set of 6', 'TX-312', 'Textiles', 76, [2,3,1,2,4,4,2,1,2,3,2,5,4,3], 7],
+  ['Cushion cover, rust', 'TX-320', 'Textiles', 27, [1,1,0,1,2,2,1,0,1,1,1,2,2,0], 14],
+  ['Beeswax candle', 'HM-402', 'Home', 19, [4,3,5,4,6,8,3,4,5,4,6,7,9,5], 5],
+  ['Reed diffuser, fig', 'HM-410', 'Home', 0, [2,1,2,3,3,4,1,2,2,1,0,0,0,0], 9],
+  ['Wall hook, brass', 'HM-425', 'Home', 112, [1,2,0,1,3,2,1,1,0,2,1,2,3,1], 14],
+  ['Seagrass basket', 'HM-431', 'Home', 15, [0,1,0,1,1,2,0,1,0,0,1,1,2,0], 14],
+  ['Plant pot, 18 cm', 'GD-505', 'Garden', 22, [1,2,1,3,4,5,1,2,1,2,3,4,5,2], 10]
+].map(([name, sku, cat, stock, sold, lead]) => ({ name, sku, cat, stock, sold, lead, avg: sold.reduce((a, b) => a + b) / DAYS }));
+
+// Low means stock will run out before a new delivery could arrive
+const status = i => i.stock === 0 ? 'Out' : i.stock / i.avg <= i.lead ? 'Low' : 'OK';
+const label = { Out: '✕ Out', Low: '▼ Low', OK: '✓ In stock' };
+const daysLeft = i => Math.floor(i.stock / i.avg);
+const order = i => status(i) === 'OK' ? 0 : Math.max(1, Math.ceil(i.avg * (i.lead + 30) - i.stock));
+const dayName = n => { const d = new Date(); d.setDate(d.getDate() - DAYS + n); return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); };
+
+const cols = [
+  { k: 'name', t: 'Product', v: i => i.name },
+  { k: 'cat', t: 'Category', v: i => i.cat, c: 'opt' },
+  { k: 'stock', t: 'Stock', v: i => i.stock, c: 'num' },
+  { k: 'days', t: 'Days left', v: daysLeft, c: 'num opt' },
+  { k: 'status', t: 'Status', v: i => ['Out', 'Low', 'OK'].indexOf(status(i)) }
+];
+let sort = 'status', dir = 1, current = items[2];
+$('cat').innerHTML += [...new Set(items.map(i => i.cat))].map(c => `<option>${c}</option>`).join('');
+
+function renderTable() {
+  const q = $('q').value.trim().toLowerCase(), v = cols.find(c => c.k === sort).v;
+  const list = items.filter(i => (i.name + ' ' + i.sku).toLowerCase().includes(q) && (!$('status').value || status(i) === $('status').value) && (!$('cat').value || i.cat === $('cat').value))
+    .sort((a, b) => (v(a) > v(b) ? 1 : v(a) < v(b) ? -1 : daysLeft(a) - daysLeft(b)) * dir);
+  $('cols').innerHTML = cols.map(c => `<th scope="col" class="${c.c || ''}" ${c.k === sort ? `aria-sort="${dir > 0 ? 'ascending' : 'descending'}"` : ''}><button data-k="${c.k}">${c.t}${c.k === sort ? (dir > 0 ? ' ↑' : ' ↓') : ''}</button></th>`).join('');
+  $('rows').innerHTML = list.map(i => `<tr data-sku="${i.sku}" class="${i === current ? 'on' : ''}"><td><button class="pick" aria-pressed="${i === current}">${i.name}</button><span class="sku">${i.sku}</span></td><td class="opt">${i.cat}</td><td class="num">${i.stock}</td><td class="num opt">${daysLeft(i)}</td><td class="st ${status(i)}">${label[status(i)]}</td></tr>`).join('');
+  $('none').hidden = !!list.length;
+  const out = items.filter(i => status(i) === 'Out').length, low = items.filter(i => status(i) === 'Low').length;
+  $('title').textContent = out + low ? `${out + low} ${out + low === 1 ? 'product needs' : 'products need'} reordering` : 'Everything is in stock';
+  $('sub').textContent = `${out} out of stock, ${low} running low, ${items.length - out - low} fine`;
+  $('csv').disabled = !(out + low);
+}
+function renderDetail() {
+  const i = current, max = Math.max(...i.sold, 1), n = order(i);
+  $('detail').innerHTML = `<h2>${i.name}</h2><span class="soft">${i.sku}, ${i.cat}</span>
+    <div class="stock"><div><span class="soft">In stock</span><strong>${i.stock}</strong></div>
+      <div class="step" role="group" aria-label="Change stock"><button data-n="-1" aria-label="Remove 1">−1</button><button data-n="1" aria-label="Add 1">+1</button><button data-n="10" aria-label="Add 10">+10</button></div></div>
+    <h3>Units sold per day</h3><span class="soft">Average ${i.avg.toFixed(1)}, busiest day ${max}</span>
+    <div class="chart"><div class="bars">${i.sold.map((s, d) => `<div class="bar" data-d="${d}"><i style="height:${s / max * 100}%"></i></div>`).join('')}</div><div class="tip" hidden></div></div>
+    <div class="axis"><span>${dayName(0)}</span><span>${dayName(DAYS - 1)}</span></div>
+    <details><summary>Show as table</summary><table><tr><th>Day</th><th class="num">Sold</th></tr>${i.sold.map((s, d) => `<tr><td>${dayName(d)}</td><td class="num">${s}</td></tr>`).join('')}</table></details>
+    <div class="advice"><h3>${n ? `Order ${n} units` : 'No order needed yet'}</h3><p class="soft">${n ? `Covers the ${i.lead}-day delivery plus 30 days of sales.` : `Stock lasts about ${daysLeft(i)} days. Delivery takes ${i.lead}.`}</p>
+    ${n ? `<button class="btn" data-n="${n}">Mark ${n} as received</button>` : ''}</div>`;
+}
+$('cols').onclick = e => {
+  const k = e.target.dataset.k; if (!k) return;
+  dir = k === sort ? -dir : 1; sort = k; renderTable(); $('cols').querySelector(`[data-k="${k}"]`).focus();
+};
+$('rows').onclick = e => {
+  const tr = e.target.closest('tr'); if (!tr) return;
+  current = items.find(i => i.sku === tr.dataset.sku); renderTable(); renderDetail();
+  $('rows').querySelector('.on .pick').focus({ preventScroll: true });
+  if (matchMedia('(max-width: 980px)').matches) $('detail').scrollIntoView({ block: 'start' });
+};
+$('detail').onclick = e => {
+  const n = +e.target.dataset.n; if (!n) return;
+  current.stock = Math.max(0, current.stock + n); renderTable(); renderDetail();
+  ($('detail').querySelector(`[data-n="${n}"]`) || $('detail').querySelector('[data-n="1"]')).focus();
+};
+$('detail').onpointerover = e => {
+  const b = e.target.closest('.bar'), tip = $('detail').querySelector('.tip'); if (!tip) return;
+  tip.hidden = !b; if (!b) return;
+  tip.textContent = `${dayName(+b.dataset.d)}: ${current.sold[b.dataset.d]} sold`;
+  tip.style.left = Math.min(Math.max(b.offsetLeft + b.offsetWidth / 2, 55), b.parentNode.offsetWidth - 55) + 'px';
+};
+$('detail').onpointerleave = () => { $('detail').querySelector('.tip').hidden = true; };
+['q', 'status', 'cat'].forEach(id => $(id).oninput = renderTable);
+$('csv').onclick = () => {
+  const rows = items.filter(order).map(i => [i.sku, `"${i.name}"`, i.stock, order(i)].join(','));
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([['Code,Product,In stock,Order', ...rows].join('\n')], { type: 'text/csv' }));
+  a.download = 'reorder-list.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+renderTable(); renderDetail();
+</script>
+</body>
+</html>
