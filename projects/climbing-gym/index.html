@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cornice Climbing | Concept project</title>
+<meta name="description" content="Concept website for an indoor climbing gym with a class timetable and booking.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #10333a; --wall: #dbe7e2; --paper: #f5f9f7; --soft: #4b676b; --line: #b9cdc6;
+    --easy: #ffc21a; --mid: #2f6bff; --hard: #ee4b7a;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html { scroll-behavior: smooth; scroll-padding-top: 24px; }
+  body { background: var(--paper); color: var(--ink); font: 400 17px/1.55 "Instrument Sans", sans-serif; }
+  h1, h2, h3 { font-family: "Bricolage Grotesque", sans-serif; line-height: 1.02; letter-spacing: -.025em; text-wrap: balance; }
+  a { color: inherit; }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--mid); outline-offset: 3px; }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 0 28px; }
+  .btn { display: inline-block; padding: 14px 24px; border: 0; border-radius: 8px; background: var(--ink); color: #fff; font-weight: 600; text-decoration: none; transition: background .2s; }
+  .btn:hover { background: #1d515b; }
+
+  /* Hero */
+  .hero { background: var(--wall); }
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 22px 0; }
+  .brand { font: 800 24px/1 "Bricolage Grotesque", sans-serif; text-decoration: none; letter-spacing: -.03em; }
+  .top nav { display: flex; gap: 28px; }
+  .top nav a { text-decoration: none; font-weight: 500; white-space: nowrap; }
+  .top nav a:hover { text-decoration: underline; text-underline-offset: 5px; }
+  .hero-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; padding: 24px 0 72px; }
+  h1 { font-size: clamp(46px, 6.4vw, 88px); font-weight: 800; }
+  .lead { font-size: 20px; max-width: 34ch; margin: 24px 0 32px; color: var(--soft); }
+  .board { position: relative; background: #c6d8d1; border-radius: 12px; overflow: hidden; }
+  .board svg { display: block; width: 100%; max-height: 66vh; }
+  .hold { transition: opacity .35s; }
+  .hold.off { opacity: .13; }
+  .path { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+  .path.draw { animation: draw 1.3s ease-out forwards; }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  .routes { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+  .routes button { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border: 1.5px solid var(--ink); border-radius: 8px; background: transparent; font-weight: 600; }
+  .routes button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .routes i { width: 14px; height: 14px; border-radius: 50% 40% 55% 45%; background: var(--c); }
+  .route-note { margin-top: 12px; min-height: 3.1em; color: var(--soft); }
+
+  section { padding: 96px 0; }
+  h2 { font-size: clamp(34px, 4.4vw, 56px); font-weight: 800; }
+  .intro { max-width: 54ch; margin-top: 16px; color: var(--soft); }
+
+  /* Timetable */
+  .days { display: grid; grid-template-columns: repeat(7, 1fr); margin-top: 40px; border-bottom: 2px solid var(--ink); }
+  .days button { padding: 12px 8px; border: 0; background: none; text-align: left; border-radius: 8px 8px 0 0; color: var(--soft); }
+  .days button b { display: block; font: 700 26px/1.1 "Bricolage Grotesque", sans-serif; color: var(--ink); }
+  .days button:hover { background: var(--wall); }
+  .days button[aria-pressed="true"] { background: var(--ink); color: #cfe0da; }
+  .days button[aria-pressed="true"] b { color: #fff; }
+  .class { display: grid; grid-template-columns: 90px 1.4fr 1fr 110px 130px; gap: 20px; align-items: center; padding: 22px 0; border-bottom: 1px solid var(--line); }
+  .class time { font: 700 22px/1 "Bricolage Grotesque", sans-serif; }
+  .class h3 { font-size: 22px; }
+  .class p, .class .spots { color: var(--soft); font-size: 15.5px; }
+  .class .few { color: #b3234f; font-weight: 600; }
+  .class .btn { padding: 11px 18px; text-align: center; }
+  .class .btn:disabled { background: transparent; color: var(--soft); box-shadow: inset 0 0 0 1.5px var(--line); cursor: default; }
+
+  /* First visit */
+  .first { background: var(--easy); }
+  .first-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; }
+  .first ul { padding: 0; list-style: none; }
+  .first li { padding: 18px 0; border-bottom: 1.5px solid rgba(16,51,58,.25); }
+  .first li:first-child { padding-top: 6px; }
+  .first li b { display: block; font-size: 19px; }
+
+  /* Prices */
+  .prices { width: 100%; margin-top: 36px; border-collapse: collapse; font-size: 18px; }
+  .prices th { text-align: left; font-weight: 600; }
+  .prices td, .prices th { padding: 18px 16px 18px 0; border-bottom: 1px solid var(--line); }
+  .prices td:last-child { text-align: right; padding-right: 0; font: 700 26px/1 "Bricolage Grotesque", sans-serif; }
+  .prices td { color: var(--soft); } .prices td:last-child { color: var(--ink); }
+
+  footer { background: var(--ink); color: #cfe0da; padding: 64px 0 40px; }
+  .foot { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 40px; }
+  footer .brand { color: #fff; font-size: 40px; }
+  footer h3 { font-size: 18px; color: #fff; margin-bottom: 10px; }
+  .concept { margin-top: 56px; padding-top: 20px; border-top: 1px solid #315761; font-size: 15px; }
+
+  dialog { width: min(460px, calc(100vw - 32px)); margin: auto; padding: 32px; border: 0; border-radius: 12px; background: var(--paper); color: var(--ink); }
+  dialog::backdrop { background: rgba(16,51,58,.6); }
+  dialog h2 { font-size: 32px; }
+  dialog p { margin-top: 10px; color: var(--soft); }
+  label { display: block; margin-top: 18px; font-weight: 600; }
+  input { width: 100%; margin-top: 6px; padding: 13px 14px; border: 1.5px solid var(--soft); border-radius: 8px; background: #fff; }
+  input[aria-invalid="true"] { border-color: #b3234f; }
+  .err { display: block; min-height: 1.5em; font-weight: 400; font-size: 14.5px; color: #b3234f; }
+  .row { display: flex; gap: 10px; margin-top: 12px; }
+  .plain { background: none; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }
+  .plain:hover { background: var(--wall); }
+  [hidden] { display: none !important; }
+
+  @media (max-width: 820px) {
+    .wrap { padding: 0 18px; }
+    .top nav a:not(:last-child) { display: none; }
+    .hero-grid, .first-grid { grid-template-columns: 1fr; gap: 36px; }
+    .hero-grid { padding-bottom: 48px; }
+    section { padding: 64px 0; }
+    .days { overflow-x: auto; grid-template-columns: repeat(7, 76px); }
+    .class { grid-template-columns: 70px 1fr auto; gap: 4px 14px; }
+    .class p { grid-column: 2; } .class .spots { grid-column: 2; }
+    .class .btn { grid-column: 3; grid-row: 1 / 4; }
+    .foot { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; } .hold { transition: none; } .path.draw { animation: none; stroke-dashoffset: 0; }
+  }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <div class="top">
+      <a class="brand" href="#">Cornice</a>
+      <nav aria-label="Main"><a href="#first">First visit</a><a href="#prices">Prices</a><a href="#classes">Book a class</a></nav>
+    </div>
+    <div class="hero-grid">
+      <div>
+        <h1>Find your way up.</h1>
+        <p class="lead">An indoor bouldering gym with routes for your first day and your five-hundredth.</p>
+        <a class="btn" href="#classes">Book a class</a>
+      </div>
+      <div>
+        <div class="board"><svg id="wall" viewBox="0 0 600 520" role="img" aria-label="Climbing wall with three coloured routes"></svg></div>
+        <div class="routes" id="routes" role="group" aria-label="Show a route"></div>
+        <p class="route-note" id="note" aria-live="polite"></p>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section id="classes">
+    <div class="wrap">
+      <h2>Classes this week</h2>
+      <p class="intro">Shoes and chalk are included with every class. You can come alone: most people do.</p>
+      <div class="days" id="days" role="group" aria-label="Choose a day"></div>
+      <div id="list"></div>
+    </div>
+  </section>
+
+  <section class="first" id="first">
+    <div class="wrap first-grid">
+      <h2>Never climbed before? Start here.</h2>
+      <ul>
+        <li><b>Wear anything you can stretch in</b>We'll lend you climbing shoes at the front desk.</li>
+        <li><b>Arrive 15 minutes early</b>You'll sign a form and we'll show you how to fall safely.</li>
+        <li><b>Follow one colour</b>Every route uses holds of a single colour. Yellow routes are the easiest.</li>
+        <li><b>Rest more than you think</b>Your forearms tire first. Two minutes between climbs helps a lot.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="prices">
+    <div class="wrap">
+      <h2>Prices</h2>
+      <table class="prices">
+        <tbody>
+          <tr><th scope="row">Day pass</th><td>Stay as long as you like</td><td>$18</td></tr>
+          <tr><th scope="row">Ten visits</th><td>Share them with a friend</td><td>$150</td></tr>
+          <tr><th scope="row">Monthly</th><td>Unlimited climbing, cancel any time</td><td>$72</td></tr>
+          <tr><th scope="row">Shoe hire</th><td>Free with any class</td><td>$5</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <a class="brand" href="#">Cornice</a>
+      <div><h3>Opening hours</h3><p>Weekdays 7:00 to 22:00<br>Weekends 9:00 to 20:00</p></div>
+      <div><h3>Find us</h3><p>Unit 4, Dockside Yard<br>Free bike parking</p></div>
+    </div>
+    <p class="concept">This is a concept project. Cornice is not a real gym and bookings are not sent anywhere. <a href="../../index.html#work">Back to portfolio</a></p>
+  </div>
+</footer>
+
+<dialog id="dlg" aria-labelledby="dlgTitle">
+  <form id="form" novalidate>
+    <h2 id="dlgTitle"></h2>
+    <p id="dlgInfo"></p>
+    <label for="name">Your name</label><input id="name" autocomplete="name" aria-describedby="nameErr"><span class="err" id="nameErr"></span>
+    <label for="email" style="margin-top:4px">Email</label><input id="email" type="email" autocomplete="email" aria-describedby="emailErr"><span class="err" id="emailErr"></span>
+    <div class="row"><button class="btn">Book my place</button><button type="button" class="btn plain" data-close>Cancel</button></div>
+  </form>
+  <div id="done" hidden>
+    <h2 id="doneTitle" tabindex="-1">You're booked</h2>
+    <p id="doneInfo"></p>
+    <p>This is a demo, so no email will arrive.</p>
+    <div class="row"><button class="btn" data-close>Close</button></div>
+  </div>
+</dialog>
+
+<script>
+const $ = id => document.getElementById(id);
+
+// ---------- Climbing wall ----------
+const shapes = [
+  'M-24-6C-22-22-4-24 10-18S30 0 22 12-6 22-18 14-26 4-24-6Z',
+  'M-16-18C-4-28 18-20 20-4S10 24-6 22-28 8-26-4-22-12-16-18Z',
+  'M-30 4C-28-12-12-14 2-12S30-10 30 2 16 14 0 14-32 16-30 4Z',
+  'M-12-20C4-26 14-12 16 2S8 26-6 24-20 10-20-2-20-16-12-20Z'
+];
+const routes = {
+  easy: { name: 'Easy', color: 'var(--easy)', note: 'Big holds, close together. A good first climb.', pts: [[92,470],[150,410],[96,345],[160,285],[110,222],[172,165],[128,105],[180,46]] },
+  mid: { name: 'Medium', color: 'var(--mid)', note: 'Longer reaches. You will need to push from your legs.', pts: [[300,476],[250,395],[338,330],[262,262],[352,205],[282,128],[350,50]] },
+  hard: { name: 'Hard', color: 'var(--hard)', note: 'Small holds and one big sideways move near the top.', pts: [[512,470],[432,400],[540,318],[446,240],[548,170],[430,108],[520,44]] }
+};
+let bolts = '';
+for (let y = 26; y < 520; y += 52) for (let x = 24; x < 600; x += 46) bolts += `<circle cx="${x}" cy="${y}" r="2.6"/>`;
+let wall = `<g fill="#9db8ae">${bolts}</g><path d="M208 0V520M398 0V520" stroke="#aec5bc" stroke-width="2"/>`;
+Object.entries(routes).forEach(([k, r]) => {
+  wall += `<path class="path" data-r="${k}" pathLength="1" d="M${r.pts.map(p => p.join(' ')).join('L')}"/>`;
+  r.pts.forEach(([x, y], i) => {
+    const s = k === 'easy' ? 1.18 : k === 'mid' ? .95 : .7;
+    wall += `<g class="hold" data-r="${k}" transform="translate(${x} ${y}) rotate(${i * 67 % 360}) scale(${s})"><path d="${shapes[i % 4]}" fill="${r.color}"/><circle r="4" fill="#10333a" opacity=".55"/></g>`;
+  });
+});
+$('wall').innerHTML = wall;
+$('routes').innerHTML = Object.entries(routes).map(([k, r]) => `<button data-r="${k}" aria-pressed="false" style="--c:${r.color}"><i></i>${r.name}</button>`).join('');
+let active = null;
+function showRoute(k) {
+  active = active === k ? null : k;
+  document.querySelectorAll('.hold').forEach(h => h.classList.toggle('off', !!active && h.dataset.r !== active));
+  document.querySelectorAll('.path').forEach(p => p.classList.toggle('draw', p.dataset.r === active));
+  document.querySelectorAll('#routes button').forEach(b => b.setAttribute('aria-pressed', b.dataset.r === active));
+  $('note').textContent = active ? routes[active].note : 'Pick a level to see its route up the wall.';
+}
+$('routes').onclick = e => { const b = e.target.closest('button'); if (b) showRoute(b.dataset.r); };
+showRoute('mid');
+
+// ---------- Timetable ----------
+const types = [
+  { time: '07:30', name: 'Early climb', info: 'All levels, 60 min', price: 16, on: [1, 3, 5], left: 5 },
+  { time: '10:00', name: 'Kids on the wall', info: 'Ages 6 to 12, 60 min', price: 15, on: [0, 6], left: 2 },
+  { time: '12:00', name: 'First climb', info: 'Beginners, 90 min', price: 24, on: [0, 2, 4, 6], left: 6 },
+  { time: '18:00', name: 'First climb', info: 'Beginners, 90 min', price: 24, on: [1, 2, 3, 5], left: 1 },
+  { time: '18:30', name: 'Strength for climbers', info: 'All levels, 60 min', price: 18, on: [2, 4], left: 8 },
+  { time: '19:45', name: 'Better technique', info: 'Some experience, 75 min', price: 22, on: [1, 3, 4, 6], left: 0 }
+];
+const week = Array.from({ length: 7 }, (_, i) => {
+  const date = new Date(); date.setDate(date.getDate() + i + 1);
+  return { date, classes: types.filter(t => t.on.includes(date.getDay())).map(t => ({ ...t, booked: false })) };
+});
+let day = 0, chosen = null;
+const fmt = (d, o) => d.toLocaleDateString('en-US', o);
+function render() {
+  $('days').innerHTML = week.map((d, i) => `<button data-i="${i}" aria-pressed="${i === day}">${fmt(d.date, { weekday: 'short' })}<b>${d.date.getDate()}</b></button>`).join('');
+  $('list').innerHTML = week[day].classes.map((c, i) => `
+    <article class="class"><time>${c.time}</time><h3>${c.name}</h3><p>${c.info}, $${c.price}</p>
+      <span class="spots ${c.left && c.left < 3 ? 'few' : ''}">${c.left ? `${c.left} ${c.left === 1 ? 'place' : 'places'} left` : 'Full'}</span>
+      <button class="btn" data-i="${i}" aria-label="${c.booked ? 'Booked' : 'Book'} ${c.name} at ${c.time}" ${c.booked || !c.left ? 'disabled' : ''}>${c.booked ? 'Booked' : c.left ? 'Book' : 'Full'}</button>
+    </article>`).join('');
+}
+$('days').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  day = +b.dataset.i; render(); $('days').children[day].focus();
+};
+$('list').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  chosen = week[day].classes[b.dataset.i];
+  $('form').hidden = false; $('done').hidden = true;
+  $('dlgTitle').textContent = chosen.name;
+  $('dlgInfo').textContent = `${fmt(week[day].date, { weekday: 'long', month: 'long', day: 'numeric' })} at ${chosen.time}. $${chosen.price}, pay at the desk.`;
+  $('dlg').showModal();
+};
+function check(id, ok, msg) {
+  $(id).setAttribute('aria-invalid', !ok); $(id + 'Err').textContent = ok ? '' : msg; return ok;
+}
+$('form').onsubmit = e => {
+  e.preventDefault();
+  const a = check('name', $('name').value.trim().length > 1, 'Enter your name.');
+  const b = check('email', /^\S+@\S+\.\S+$/.test($('email').value.trim()), 'Enter an email like name@example.com.');
+  if (!a || !b) { $(a ? 'email' : 'name').focus(); return; }
+  chosen.left--; chosen.booked = true; render();
+  $('doneInfo').textContent = `${chosen.name}, ${fmt(week[day].date, { weekday: 'long' })} at ${chosen.time}. See you there, ${$('name').value.trim()}.`;
+  $('form').hidden = true; $('done').hidden = false; $('doneTitle').focus();
+};
+$('dlg').onclick = e => { if (e.target === $('dlg') || e.target.closest('[data-close]')) $('dlg').close(); };
+render();
+</script>
+</body>
+</html>
