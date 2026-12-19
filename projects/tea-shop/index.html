@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pip &amp; Steep Tea | Concept project</title>
+<meta name="description" content="Concept online tea shop with filters, a working cart and a brew timer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --ink: #173a2a; --pink: #f8cfd4; --pale: #fdeef0; --white: #fff; --soft: #4f6a5c; --red: #c8321f; --line: #e7bcc2; }
+  * { box-sizing: border-box; margin: 0; }
+  html { scroll-behavior: smooth; scroll-padding-top: 90px; }
+  body { background: var(--pale); color: var(--ink); font: 400 17px/1.5 Figtree, sans-serif; }
+  h1, h2 { font-family: Caprasimo, serif; font-weight: 400; line-height: 1.02; letter-spacing: -.01em; text-wrap: balance; }
+  button, select { font: inherit; color: inherit; } button { cursor: pointer; } a { color: inherit; }
+  :focus-visible { outline: 3px solid var(--red); outline-offset: 3px; }
+  .wrap { max-width: 1260px; margin: 0 auto; padding: 0 28px; }
+  .btn { display: inline-block; padding: 13px 24px; border: 0; border-radius: 999px; background: var(--ink); color: #fff; font-weight: 600; text-decoration: none; transition: background .2s; }
+  .btn:hover { background: #28573f; }
+
+  header { position: sticky; top: 0; z-index: 5; background: var(--pink); }
+  header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 20px; height: 72px; }
+  .brand { font: 400 26px/1 Caprasimo, serif; text-decoration: none; white-space: nowrap; }
+  nav { display: flex; align-items: center; gap: 26px; }
+  nav a { text-decoration: none; font-weight: 600; } nav a:hover { text-decoration: underline; text-underline-offset: 5px; }
+
+  .hero { background: var(--pink); overflow: hidden; }
+  .hero .wrap { display: grid; grid-template-columns: 1fr 1.15fr; gap: 32px; align-items: end; }
+  .hero-text { padding: 56px 0 88px; }
+  h1 { font-size: clamp(50px, 6.8vw, 96px); }
+  .hero p { margin: 24px 0 30px; font-size: 20px; max-width: 32ch; }
+  .shelf { display: flex; align-items: flex-end; justify-content: center; margin-bottom: -14px; }
+  .shelf svg { width: 36%; flex: none; margin: 0 -2%; } .shelf svg:nth-child(2) { width: 44%; z-index: 1; }
+
+  section { padding: 80px 0; }
+  h2 { font-size: clamp(36px, 4.4vw, 58px); }
+  .bar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; margin: 32px 0; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chips button { padding: 9px 18px; border: 1.5px solid var(--ink); border-radius: 999px; background: none; font-weight: 600; }
+  .chips button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  select { padding: 9px 14px; border: 1.5px solid var(--ink); border-radius: 999px; background: var(--pale); font-weight: 600; }
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 36px 22px; }
+  .tea { display: flex; flex-direction: column; }
+  .pic { display: grid; place-items: end center; height: 270px; border-radius: 18px; background: var(--white); overflow: hidden; }
+  .pic svg { height: 225px; margin-bottom: 20px; transition: transform .35s; }
+  .tea:hover .pic svg { transform: rotate(-4deg) translateY(-4px); }
+  .tea h3 { margin-top: 16px; font-size: 20px; line-height: 1.2; }
+  .tea p { margin: 4px 0 14px; color: var(--soft); font-size: 16px; }
+  .buy { display: flex; align-items: center; justify-content: space-between; margin-top: auto; }
+  .buy b { font-size: 20px; } .buy .btn { padding: 9px 18px; }
+
+  .timer { background: var(--ink); color: #f9e3e6; }
+  .timer .wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; }
+  .timer p { margin: 18px 0 28px; max-width: 42ch; font-size: 18px; }
+  .timer select { background: var(--ink); border-color: #f9e3e6; width: 100%; max-width: 340px; padding: 13px 18px; margin-top: 8px; display: block; }
+  .clock { text-align: center; }
+  .clock output { display: block; font: 400 clamp(90px, 14vw, 180px)/1 Caprasimo, serif; color: var(--pink); font-variant-numeric: tabular-nums; }
+  .clock div { display: flex; justify-content: center; gap: 10px; margin-top: 20px; }
+  .clock .btn { background: var(--pink); color: var(--ink); } .clock .btn:hover { background: #fff; }
+  .clock .alt { background: none; color: var(--pink); box-shadow: inset 0 0 0 1.5px var(--pink); }
+
+  footer { padding: 36px 0; font-size: 15.5px; }
+
+  dialog { width: min(440px, 100vw); height: 100dvh; max-height: none; max-width: none; margin: 0 0 0 auto; border: 0; padding: 0; background: #fff; color: var(--ink); }
+  dialog[open] { display: flex; flex-direction: column; animation: slide .28s ease-out; }
+  @keyframes slide { from { transform: translateX(60px); opacity: 0; } }
+  dialog::backdrop { background: rgba(23,58,42,.5); }
+  .cart-top { display: flex; justify-content: space-between; align-items: center; padding: 22px 24px; }
+  .cart-top h2 { font-size: 32px; }
+  .x { border: 0; background: none; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; padding: 8px; }
+  #lines { flex: 1; overflow-y: auto; padding: 0 24px; }
+  .line { display: grid; grid-template-columns: 60px 1fr auto; gap: 14px; align-items: center; padding: 16px 0; border-bottom: 1px solid var(--line); }
+  .line svg { height: 72px; }
+  .qty { display: inline-flex; align-items: center; gap: 4px; margin-top: 6px; }
+  .qty button { width: 34px; height: 34px; border: 1.5px solid var(--ink); border-radius: 50%; background: none; line-height: 1; }
+  .qty span { min-width: 28px; text-align: center; font-variant-numeric: tabular-nums; }
+  .sum { padding: 20px 24px 26px; background: var(--pale); }
+  .sum progress { width: 100%; height: 10px; margin: 8px 0 16px; accent-color: var(--red); }
+  .total { display: flex; justify-content: space-between; font-size: 20px; font-weight: 700; margin-bottom: 14px; }
+  .sum .btn { width: 100%; }
+  .empty { padding: 40px 0; color: var(--soft); }
+  [hidden] { display: none !important; }
+
+  @media (max-width: 1000px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 760px) {
+    .wrap { padding: 0 18px; } nav a { display: none; }
+    .hero .wrap, .timer .wrap { grid-template-columns: 1fr; }
+    .hero-text { padding: 36px 0 16px; } section { padding: 60px 0; }
+    .grid { gap: 28px 14px; } .pic { height: 200px; } .pic svg { height: 165px; }
+    .buy { flex-wrap: wrap; gap: 8px; }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="brand" href="#">Pip &amp; Steep</a>
+    <nav aria-label="Main"><a href="#shop">Shop</a><a href="#timer">Brew timer</a><button class="btn" id="openCart">Cart (<span id="count">0</span>)</button></nav>
+  </div>
+</header>
+
+<main>
+  <div class="hero">
+    <div class="wrap">
+      <div class="hero-text">
+        <h1>Tea worth sitting down for.</h1>
+        <p>Loose leaf tea in refillable tins. Eight blends, each with simple brewing times.</p>
+        <a class="btn" href="#shop">Choose a tea</a>
+      </div>
+      <div class="shelf" id="shelf" aria-hidden="true"></div>
+    </div>
+  </div>
+
+  <section id="shop">
+    <div class="wrap">
+      <h2>All teas</h2>
+      <div class="bar">
+        <div class="chips" id="chips" role="group" aria-label="Filter teas"></div>
+        <select id="sort" aria-label="Sort teas"><option value="">Our order</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option></select>
+      </div>
+      <div class="grid" id="grid"></div>
+    </div>
+  </section>
+
+  <section class="timer" id="timer">
+    <div class="wrap">
+      <div>
+        <h2>Stop guessing. Start the timer.</h2>
+        <p>Too long and tea turns bitter. Pick yours and we'll count the minutes.</p>
+        <label>Your tea<select id="brew"></select></label>
+        <p id="temp" style="margin-bottom:0"></p>
+      </div>
+      <div class="clock"><output id="clock">0:00</output><div><button class="btn" id="go">Start</button><button class="btn alt" id="reset">Reset</button></div></div>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap">This is a concept project. Pip &amp; Steep is not a real shop and nothing is for sale. <a href="../../index.html#work">Back to portfolio</a></div></footer>
+
+<dialog id="cart" aria-labelledby="cartTitle">
+  <div class="cart-top"><h2 id="cartTitle">Your cart</h2><button class="x" id="closeCart">Close</button></div>
+  <div id="lines"></div>
+  <div class="sum" id="sum">
+    <label><span id="shipText"></span><progress id="ship" max="40" value="0"></progress></label>
+    <div class="total"><span>Subtotal</span><span id="total"></span></div>
+    <button class="btn" id="checkout">Check out</button>
+    <p id="demo" role="status" hidden style="margin-top:12px">This is a demo shop, so the order stops here.</p>
+  </div>
+</dialog>
+
+<script>
+const $ = id => document.getElementById(id);
+const teas = [
+  { id: 'breakfast', name: 'Long Breakfast', kind: 'Black', note: 'Malty and strong, good with milk', price: 12, min: 4, f: 205, c: ['#c8321f', '#f8cfd4'], p: 'rays' },
+  { id: 'sencha', name: 'Morning Sencha', kind: 'Green', note: 'Fresh, grassy, slightly sweet', price: 15, min: 2, f: 175, c: ['#4f8f4a', '#e9f2b8'], p: 'leaf' },
+  { id: 'mint', name: 'Garden Mint', kind: 'Caffeine free', note: 'Peppermint with a little fennel', price: 10, min: 6, f: 212, c: ['#1f8a83', '#d4f1e6'], p: 'dots' },
+  { id: 'earl', name: 'Earl of Nowhere', kind: 'Black', note: 'Bergamot and orange peel', price: 13, min: 4, f: 205, c: ['#2b4a9b', '#f6b13c'], p: 'waves' },
+  { id: 'rooibos', name: 'Red Evening', kind: 'Caffeine free', note: 'Rooibos, vanilla and cocoa', price: 11, min: 6, f: 212, c: ['#e0702c', '#fbe3b4'], p: 'rays' },
+  { id: 'jasmine', name: 'Jasmine Window', kind: 'Green', note: 'Green tea scented with flowers', price: 17, min: 3, f: 175, c: ['#e58fa5', '#fff3d9'], p: 'dots' },
+  { id: 'smoke', name: 'Campfire', kind: 'Black', note: 'Pine smoked and savoury', price: 16, min: 4, f: 205, c: ['#3b3436', '#e58a4c'], p: 'waves' },
+  { id: 'chamomile', name: 'Lights Out', kind: 'Caffeine free', note: 'Chamomile with honeybush', price: 10, min: 5, f: 212, c: ['#e9ae1e', '#fff6d2'], p: 'leaf' }
+];
+const money = n => '$' + n.toFixed(2);
+
+// Each tin is drawn in code: lid, body and one of four label patterns
+function art(p, col) {
+  if (p === 'rays') return Array.from({ length: 16 }, (_, i) => `<path d="M80 132L${80 + 70 * Math.cos(i * Math.PI / 8 - .1)} ${132 + 70 * Math.sin(i * Math.PI / 8 - .1)}L${80 + 70 * Math.cos(i * Math.PI / 8 + .1)} ${132 + 70 * Math.sin(i * Math.PI / 8 + .1)}Z" fill="${col}"/>`).join('') + `<circle cx="80" cy="132" r="20" fill="${col}"/>`;
+  if (p === 'leaf') return [0, 1, 2, 3, 4, 5].map(i => `<path d="M80 132C62 108 66 84 80 72C94 84 98 108 80 132Z" transform="rotate(${i * 60} 80 132)" fill="${col}"/>`).join('');
+  if (p === 'dots') return Array.from({ length: 25 }, (_, i) => `<circle cx="${28 + i % 5 * 26}" cy="${80 + Math.floor(i / 5) * 26}" r="${i % 2 ? 5 : 10}" fill="${col}"/>`).join('');
+  return [0, 1, 2, 3, 4, 5].map(i => `<path d="M6 ${80 + i * 21}q18.5-18 37 0t37 0 37 0 37 0" fill="none" stroke="${col}" stroke-width="8"/>`).join('');
+}
+let uid = 0;
+function tin(t) {
+  const k = 'clip' + uid++;
+  return `<svg viewBox="0 0 160 244" aria-hidden="true"><clipPath id="${k}"><rect x="8" y="40" width="144" height="200" rx="10"/></clipPath>
+    <g clip-path="url(#${k})"><rect x="8" y="40" width="144" height="200" fill="${t.c[0]}"/>${art(t.p, t.c[1])}
+    <rect x="8" y="202" width="144" height="38" fill="${t.c[1]}"/><rect x="130" y="40" width="22" height="200" fill="#000" opacity=".1"/></g>
+    <text x="80" y="226" text-anchor="middle" font-family="Caprasimo" font-size="14.5" fill="#173a2a">${t.name}</text>
+    <rect x="4" y="8" width="152" height="38" rx="7" fill="#d9dedb"/><rect x="4" y="38" width="152" height="8" fill="#aeb8b2"/></svg>`;
+}
+$('shelf').innerHTML = [3, 0, 1].map(i => tin(teas[i])).join('');
+
+// ---------- Catalogue ----------
+let kind = 'All';
+const kinds = ['All', 'Black', 'Green', 'Caffeine free'];
+function renderShop() {
+  $('chips').innerHTML = kinds.map(k => `<button aria-pressed="${k === kind}">${k}</button>`).join('');
+  const s = $('sort').value;
+  const list = teas.filter(t => kind === 'All' || t.kind === kind);
+  if (s) list.sort((a, b) => s === 'low' ? a.price - b.price : b.price - a.price);
+  $('grid').innerHTML = list.map(t => `<article class="tea"><div class="pic">${tin(t)}</div><h3>${t.name}</h3><p>${t.note}</p>
+    <div class="buy"><b>$${t.price}</b><button class="btn" data-add="${t.id}" aria-label="Add ${t.name} to cart">Add</button></div></article>`).join('');
+}
+$('chips').onclick = e => { const b = e.target.closest('button'); if (b) { kind = b.textContent; renderShop(); $('chips').children[kinds.indexOf(kind)].focus(); } };
+$('sort').onchange = renderShop;
+$('grid').onclick = e => { const id = e.target.dataset.add; if (id) { change(id, 1); openCart(); } };
+
+// ---------- Cart (kept between visits) ----------
+let cart = {};
+try {
+  const saved = JSON.parse(localStorage.getItem('pip-cart')) || {};
+  teas.forEach(t => { if (saved[t.id] > 0) cart[t.id] = saved[t.id]; });
+} catch (e) {}
+function change(id, n) {
+  cart[id] = (cart[id] || 0) + n; if (cart[id] < 1) delete cart[id];
+  try { localStorage.setItem('pip-cart', JSON.stringify(cart)); } catch (e) {}
+  renderCart();
+}
+function renderCart() {
+  const rows = teas.filter(t => cart[t.id]);
+  const total = rows.reduce((s, t) => s + t.price * cart[t.id], 0);
+  $('count').textContent = rows.reduce((s, t) => s + cart[t.id], 0);
+  $('lines').innerHTML = rows.map(t => `<div class="line">${tin(t)}<div><b>${t.name}</b><br><span class="qty"><button data-id="${t.id}" data-n="-1" aria-label="Remove one ${t.name}">−</button><span>${cart[t.id]}</span><button data-id="${t.id}" data-n="1" aria-label="Add one ${t.name}">+</button></span></div><b>${money(t.price * cart[t.id])}</b></div>`).join('')
+    || '<p class="empty">Your cart is empty. Add a tea and it will show up here.</p>';
+  $('sum').hidden = !rows.length; $('demo').hidden = true;
+  $('total').textContent = money(total); $('ship').value = Math.min(total, 40);
+  $('shipText').textContent = total >= 40 ? 'You get free shipping' : `${money(40 - total)} more for free shipping`;
+}
+const openCart = () => { if (!$('cart').open) $('cart').showModal(); };
+$('openCart').onclick = openCart;
+$('closeCart').onclick = () => $('cart').close();
+$('cart').onclick = e => { if (e.target === $('cart')) $('cart').close(); };
+$('lines').onclick = e => {
+  const { id, n } = e.target.dataset; if (!id) return;
+  change(id, +n);
+  ($('lines').querySelector(`[data-id="${id}"][data-n="${n}"]`) || $('closeCart')).focus();
+};
+$('checkout').onclick = () => { $('demo').hidden = false; };
+
+// ---------- Brew timer ----------
+let left = 0, end = 0, tick = null;
+const show = () => { $('clock').textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`; };
+function stop() { clearInterval(tick); tick = null; $('go').textContent = 'Start'; }
+function reset() {
+  stop(); const t = teas.find(x => x.id === $('brew').value);
+  left = t.min * 60; $('temp').textContent = `Use water at ${t.f}°F (${Math.round((t.f - 32) / 1.8)}°C).`; show();
+}
+$('brew').innerHTML = teas.map(t => `<option value="${t.id}">${t.name}, ${t.min} min</option>`).join('');
+$('brew').onchange = reset; $('reset').onclick = reset;
+$('go').onclick = () => {
+  if (tick) return stop();
+  if (!left) reset();
+  end = Date.now() + left * 1000; $('go').textContent = 'Pause';
+  tick = setInterval(() => {
+    left = Math.max(0, Math.round((end - Date.now()) / 1000)); show();
+    if (!left) { stop(); $('clock').textContent = 'Ready'; }
+  }, 250);
+};
+renderShop(); renderCart(); reset();
+</script>
+</body>
+</html>
